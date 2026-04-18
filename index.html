@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GU.ai</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:   #000;
+      --white:   #fff;
+      --g50:     #f7f7f7;
+      --g100:    #ebebeb;
+      --g200:    #d4d4d4;
+      --g400:    #9a9a9a;
+      --g600:    #555;
+      --g800:    #222;
+      --font:    "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --ease:    cubic-bezier(0.16, 1, 0.3, 1);
+      --hdr:     52px;
+    }
+
+    html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font); background: var(--white); color: var(--black); }
+
+    /* ═══ LANDING ═══════════════════════════════════════════════ */
+    #landing {
+      position: fixed; inset: 0; z-index: 200;
+      background: #000;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      transition: opacity .55s var(--ease), transform .55s var(--ease);
+    }
+    #landing.exit { opacity: 0; transform: translateY(-20px); pointer-events: none; }
+
+    .l-inner { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 24px; }
+
+    .l-wordmark {
+      font-size: clamp(80px, 15vw, 128px); font-weight: 800; letter-spacing: -.05em;
+      color: #fff; line-height: 1; margin-bottom: 18px;
+      opacity: 0; transform: translateY(20px);
+      animation: up .7s var(--ease) .1s forwards;
+    }
+    .l-wordmark em { color: #555; font-style: normal; }
+
+    .l-tagline {
+      font-size: clamp(14px, 2vw, 17px); color: #666; letter-spacing: .01em;
+      margin-bottom: 40px;
+      opacity: 0; transform: translateY(12px);
+      animation: up .7s var(--ease) .25s forwards;
+    }
+
+    .l-platforms {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin-bottom: 52px;
+      opacity: 0; transform: translateY(8px);
+      animation: up .7s var(--ease) .4s forwards;
+    }
+
+    .l-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 14px; border: 1px solid #2a2a2a; background: #111;
+      color: #e0e0e0; font-size: 12px; font-weight: 600; letter-spacing: .02em;
+      transition: border-color .15s, background .15s;
+    }
+    .l-pill:hover { border-color: #555; background: #1a1a1a; }
+    .l-pill svg { flex-shrink: 0; }
+
+    .l-cta {
+      opacity: 0; transform: translateY(8px);
+      animation: up .7s var(--ease) .55s forwards;
+    }
+
+    .enter-btn {
+      font-family: var(--font); font-size: 13px; font-weight: 700;
+      letter-spacing: .12em; text-transform: uppercase;
+      background: #fff; color: #000; border: none;
+      padding: 16px 44px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 10px;
+      transition: opacity .15s, transform .12s;
+    }
+    .enter-btn:hover { opacity: .88; transform: scale(1.02); }
+    .enter-btn .arr { transition: transform .2s var(--ease); }
+    .enter-btn:hover .arr { transform: translateX(5px); }
+
+    /* Landing logo strip */
+    .l-logos {
+      position: absolute; bottom: 36px; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: center; gap: 0;
+      opacity: 0; animation: fadeIn .8s ease .9s forwards;
+    }
+
+    .l-logo-block {
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      padding: 0 28px;
+    }
+    .l-logo-block:not(:last-child) { border-right: 1px solid #222; }
+    .l-logo-eyebrow { font-size: 9px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #444; }
+
+    /* ═══ APP ═══════════════════════════════════════════════════ */
+    #app { display: none; }
+    #app.visible { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      height: var(--hdr); background: var(--white); border-bottom: 1px solid var(--black);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; flex-shrink: 0;
+    }
+
+    .h-logo { font-size: 18px; font-weight: 800; letter-spacing: -.04em; text-decoration: none; color: var(--black); }
+    .h-logo em { color: var(--g400); font-style: normal; }
+
+    .h-right { display: flex; align-items: center; gap: 10px; }
+    .h-meta  { font-size: 11px; color: var(--g400); letter-spacing: .04em; }
+
+    .q-badge {
+      display: none; align-items: center; gap: 5px;
+      background: var(--black); color: var(--white);
+      font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      padding: 4px 9px;
+    }
+    .q-badge.on { display: flex; }
+    .q-count {
+      background: var(--white); color: var(--black);
+      width: 16px; height: 16px; border-radius: 50%;
+      font-size: 9px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .btn-ghost {
+      font-family: var(--font); font-size: 11px; font-weight: 700;
+      letter-spacing: .1em; text-transform: uppercase;
+      background: var(--white); color: var(--black);
+      border: 1px solid var(--black); padding: 5px 12px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: background .12s, color .12s;
+    }
+    .btn-ghost:hover { background: var(--black); color: var(--white); }
+    .btn-ghost:disabled { opacity: .3; pointer-events: none; }
+    .btn-ghost svg { fill: currentColor; }
+
+    /* Two-column layout */
+    .app-body {
+      display: flex; flex: 1;
+      max-width: 1160px; width: 100%; margin: 0 auto;
+    }
+
+    /* Feed column */
+    .feed-col {
+      flex: 1; min-width: 0;
+      padding: 36px 32px 80px;
+      max-width: 720px;
+    }
+
+    /* Controls */
+    .feed-controls { margin-bottom: 28px; }
+    .feed-label {
+      font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--g400); margin-bottom: 14px;
+    }
+    .filters { display: flex; flex-wrap: wrap; gap: 4px; }
+    .f-btn {
+      font-family: var(--font); font-size: 11px; font-weight: 600; letter-spacing: .06em;
+      background: var(--white); color: var(--g400); border: 1px solid var(--g200);
+      padding: 6px 14px; cursor: pointer;
+      transition: background .12s, color .12s, border-color .12s;
+    }
+    .f-btn.active { background: var(--black); color: var(--white); border-color: var(--black); }
+    .f-btn:not(.active):hover { color: var(--black); border-color: var(--black); }
+
+    /* ═══ CARD ══════════════════════════════════════════════════ */
+    .card {
+      border: 1px solid var(--g100);
+      margin-bottom: 10px;
+      background: var(--white);
+      opacity: 0; transform: translateY(8px);
+      animation: cardIn .35s var(--ease) forwards;
+      transition: border-color .15s;
+    }
+    .card:hover { border-color: var(--g200); }
+    @keyframes cardIn { to { opacity: 1; transform: none; } }
+
+    .card-body { padding: 20px 20px 16px; }
+
+    .card-top {
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    /* Platform logo icons */
+    .src-logos { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .src-logo { display: block; border-radius: 3px; flex-shrink: 0; }
+
+    .card-time {
+      font-size: 11px; color: var(--g400); white-space: nowrap;
+      flex-shrink: 0; padding-top: 1px;
+    }
+
+    .card-topic {
+      font-size: 18px; font-weight: 700; letter-spacing: -.2px;
+      line-height: 1.2; margin-bottom: 8px;
+    }
+    .card-summary { font-size: 13px; line-height: 1.7; color: var(--g600); }
+
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--g50);
+    }
+    .card-count { font-size: 11px; color: var(--g400); }
+    .card-count strong { font-weight: 700; color: var(--black); }
+    .cat-tag {
+      font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--g400);
+    }
+
+    .src-toggle {
+      font-family: var(--font); font-size: 11px; font-weight: 600; letter-spacing: .06em;
+      text-transform: uppercase; color: var(--g400); background: none; border: none;
+      cursor: pointer; padding: 0; display: flex; align-items: center; gap: 4px;
+      transition: color .12s;
+    }
+    .src-toggle:hover { color: var(--black); }
+    .chevron { display: inline-block; transition: transform .2s var(--ease); }
+    .src-toggle.open .chevron { transform: rotate(180deg); }
+
+    /* Sources drawer */
+    .src-drawer { display: none; border-top: 1px solid var(--g50); }
+    .src-drawer.open { display: block; }
+    .src-drawer-inner { padding: 14px 20px 18px; }
+
+    .src-post { padding: 10px 0; border-bottom: 1px solid var(--g50); }
+    .src-post:last-child { border-bottom: none; padding-bottom: 0; }
+    .src-post-hdr { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+    .src-badge {
+      font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      border: 1px solid var(--g200); padding: 2px 6px; color: var(--g600);
+    }
+    .src-author { font-size: 11px; font-weight: 600; }
+    .src-text { font-size: 12px; line-height: 1.6; color: var(--g600); }
+
+    /* ═══ ACTIONS PANEL ═════════════════════════════════════════ */
+    .actions-panel { border-top: 1px solid var(--g100); background: var(--g50); }
+
+    .ap-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 20px 8px;
+    }
+    .ap-label {
+      font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--g600); display: flex; align-items: center; gap: 5px;
+    }
+    .ap-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--black); }
+    .ap-pending { font-size: 9px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--g400); }
+
+    .action-row {
+      padding: 12px 20px; border-top: 1px solid var(--g100);
+      display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: start;
+      transition: background .12s, opacity .25s;
+    }
+    .action-row:hover { background: var(--g100); }
+    .action-row.dismissed { opacity: .25; pointer-events: none; }
+    .action-row.done      { opacity: .35; pointer-events: none; }
+
+    .a-type {
+      font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--g400); display: flex; align-items: center; gap: 4px; margin-bottom: 3px;
+    }
+    .a-platform {
+      font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      border: 1px solid var(--g200); padding: 1px 5px; color: var(--g400); margin-left: 4px;
+    }
+    .a-label { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .a-reason { font-size: 11px; color: var(--g400); line-height: 1.4; }
+    .a-draft {
+      margin-top: 8px; padding: 8px 10px; background: var(--white);
+      border-left: 2px solid var(--g200);
+      font-size: 11px; line-height: 1.55; color: var(--g600); font-style: italic;
+    }
+
+    .a-btns { display: flex; flex-direction: column; gap: 4px; padding-top: 1px; }
+    .btn-approve {
+      font-family: var(--font); font-size: 9px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; background: var(--black); color: var(--white);
+      border: none; padding: 6px 12px; cursor: pointer; white-space: nowrap;
+      transition: opacity .12s;
+    }
+    .btn-approve:hover { opacity: .75; }
+    .btn-approve:disabled { opacity: .35; }
+    .btn-dismiss {
+      font-family: var(--font); font-size: 9px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; background: transparent; color: var(--g400);
+      border: 1px solid var(--g200); padding: 5px 12px; cursor: pointer; white-space: nowrap;
+      transition: color .12s, border-color .12s;
+    }
+    .btn-dismiss:hover { color: var(--black); border-color: var(--black); }
+    .a-done {
+      font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--g400); display: flex; align-items: center; gap: 4px; padding-top: 4px;
+    }
+
+    /* ═══ SKELETON ══════════════════════════════════════════════ */
+    @keyframes shimmer { 0%,100%{opacity:.4} 50%{opacity:.8} }
+    .skeleton {
+      border: 1px solid var(--g100); background: var(--white);
+      padding: 20px; margin-bottom: 10px;
+      animation: shimmer 1.5s ease-in-out infinite;
+    }
+    .skel { background: var(--g100); margin-bottom: 9px; }
+    .skel.h8  { height: 8px; }
+    .skel.h12 { height: 12px; }
+    .skel.h18 { height: 18px; }
+    .skel.w30 { width: 30%; } .skel.w50 { width: 50%; }
+    .skel.w70 { width: 70%; } .skel.w90 { width: 90%; }
+
+    /* ═══ SENTINEL ══════════════════════════════════════════════ */
+    #sentinel { height: 44px; display: flex; align-items: center; justify-content: center; }
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid var(--g100); border-top-color: var(--black);
+      border-radius: 50%; animation: spin .65s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner-sm {
+      width: 9px; height: 9px;
+      border: 2px solid rgba(255,255,255,.2); border-top-color: #fff;
+      border-radius: 50%; animation: spin .65s linear infinite;
+      display: inline-block; vertical-align: middle;
+    }
+    .spinner-sm.dk {
+      border-color: rgba(0,0,0,.15); border-top-color: var(--black);
+    }
+    .end-msg { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--g200); }
+    .err-msg { font-size: 13px; color: var(--g400); text-align: center; padding: 44px 0; }
+
+    /* ═══ GU ON THE GO PANEL ════════════════════════════════════ */
+    .go-panel {
+      width: 288px; flex-shrink: 0;
+      border-left: 1px solid var(--black);
+      position: sticky; top: var(--hdr);
+      height: calc(100vh - var(--hdr));
+      overflow-y: auto; overflow-x: hidden;
+      background: var(--white);
+    }
+
+    /* Custom scrollbar in panel */
+    .go-panel::-webkit-scrollbar { width: 3px; }
+    .go-panel::-webkit-scrollbar-track { background: transparent; }
+    .go-panel::-webkit-scrollbar-thumb { background: var(--g200); }
+
+    /* GU header */
+    .go-hdr {
+      display: flex; align-items: center; gap: 12px;
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--black);
+    }
+
+    .gu-mark {
+      width: 38px; height: 38px; background: var(--black);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .gu-mark svg { display: block; }
+
+    .go-title-block { line-height: 1.2; }
+    .go-title {
+      font-size: 14px; font-weight: 800; letter-spacing: -.02em; color: var(--black);
+    }
+    .go-subtitle {
+      font-size: 10px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+      color: var(--g400);
+    }
+
+    /* Go sections */
+    .go-section { border-bottom: 1px solid var(--g100); }
+
+    .go-section-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px 10px;
+    }
+    .go-section-label {
+      font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+      color: var(--g400);
+    }
+
+    /* Top actions in go panel */
+    .go-action {
+      padding: 10px 20px 12px; border-top: 1px solid var(--g50);
+      display: flex; flex-direction: column; gap: 6px;
+      transition: background .12s;
+    }
+    .go-action:hover { background: var(--g50); }
+    .go-action.done, .go-action.dismissed { opacity: .3; pointer-events: none; }
+
+    .go-action-num {
+      font-size: 9px; font-weight: 800; letter-spacing: .08em;
+      color: var(--g400);
+    }
+    .go-action-label { font-size: 12px; font-weight: 600; color: var(--black); line-height: 1.3; }
+    .go-action-sub { font-size: 10px; color: var(--g400); }
+    .go-action-btns { display: flex; gap: 4px; margin-top: 2px; }
+
+    .go-btn-approve {
+      font-family: var(--font); font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      background: var(--black); color: var(--white); border: none;
+      padding: 5px 10px; cursor: pointer; transition: opacity .12s;
+    }
+    .go-btn-approve:hover { opacity: .75; }
+    .go-btn-approve:disabled { opacity: .35; }
+    .go-btn-dismiss {
+      font-family: var(--font); font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      background: transparent; color: var(--g400); border: 1px solid var(--g200);
+      padding: 4px 10px; cursor: pointer; transition: color .12s, border-color .12s;
+    }
+    .go-btn-dismiss:hover { color: var(--black); border-color: var(--black); }
+
+    /* Calendar */
+    .cal-today { padding: 14px 20px 10px; }
+    .cal-date-label {
+      font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--black);
+      margin-bottom: 12px;
+    }
+
+    .cal-slot { display: flex; gap: 10px; align-items: flex-start; padding: 4px 0; }
+    .cal-time { font-size: 10px; color: var(--g400); min-width: 36px; padding-top: 2px; font-variant-numeric: tabular-nums; }
+    .cal-event {
+      flex: 1; padding: 5px 9px; border-left: 2px solid var(--black);
+      background: var(--g50);
+    }
+    .cal-event.class   { border-color: var(--black); }
+    .cal-event.meeting { border-color: var(--g400); }
+    .cal-event.study   { border-color: var(--g200); }
+    .cal-event-name { font-size: 11px; font-weight: 600; color: var(--black); }
+    .cal-event-loc  { font-size: 10px; color: var(--g400); }
+    .cal-free { flex: 1; border-top: 1px dashed var(--g100); margin-top: 6px; }
+
+    /* Upcoming mini list */
+    .upcoming-list { padding: 4px 20px 14px; }
+    .upcoming-item {
+      display: flex; align-items: baseline; gap: 8px;
+      padding: 5px 0; border-bottom: 1px solid var(--g50);
+    }
+    .upcoming-item:last-child { border-bottom: none; }
+    .up-date { font-size: 10px; font-weight: 700; color: var(--g400); min-width: 44px; }
+    .up-label { font-size: 11px; color: var(--black); line-height: 1.4; }
+    .up-tag {
+      font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+      border: 1px solid var(--g200); padding: 1px 5px; color: var(--g400);
+      flex-shrink: 0; margin-left: auto;
+    }
+    .up-tag.deadline { border-color: var(--black); color: var(--black); }
+    .up-tag.exam     { border-color: var(--black); background: var(--black); color: var(--white); }
+
+    /* ═══ ANIMATIONS ════════════════════════════════════════════ */
+    @keyframes up     { to { opacity: 1; transform: none; } }
+    @keyframes fadeIn { to { opacity: 1; } }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<!-- ═══ LANDING ═══════════════════════════════════════════════════════════ -->
+<section id="landing">
+  <div class="l-inner">
+
+    <h1 class="l-wordmark">GU<em>.ai</em></h1>
+    <p class="l-tagline">Your intelligent social cockpit.</p>
+
+    <div class="l-platforms">
+
+      <!-- LinkedIn -->
+      <span class="l-pill">
+        <svg width="17" height="17" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#0A66C2"/><path d="M7 9h2v8H7zm1-3a1.25 1.25 0 110 2.5A1.25 1.25 0 018 6zm4 3h2v1.1c.3-.6 1.1-1.1 2.1-1.1C19 9 19 10.3 19 12.3V17h-2v-4.5c0-1.1-.4-1.7-1.3-1.7-1 0-1.7.7-1.7 1.8V17h-2V9z" fill="white"/></svg>
+        LinkedIn
+      </span>
+
+      <!-- Outlook -->
+      <span class="l-pill">
+        <svg width="17" height="17" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#0078D4"/><path d="M4 7.5l8 5 8-5M4 7.5V17h16V7.5M4 7.5h16" stroke="white" stroke-width="1.5" stroke-linejoin="round" fill="none"/></svg>
+        Outlook
+      </span>
+
+      <!-- Instagram -->
+      <span class="l-pill">
+        <svg width="17" height="17" viewBox="0 0 24 24">
+          <defs><linearGradient id="IG" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f09433"/><stop offset="50%" stop-color="#dc2743"/><stop offset="100%" stop-color="#bc1888"/></linearGradient></defs>
+          <rect width="24" height="24" rx="6" fill="url(#IG)"/>
+          <rect x="6" y="6" width="12" height="12" rx="3.5" stroke="white" stroke-width="1.5" fill="none"/>
+          <circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.5" fill="none"/>
+          <circle cx="16.5" cy="7.5" r="1" fill="white"/>
+        </svg>
+        Instagram
+      </span>
+
+      <!-- X -->
+      <span class="l-pill">
+        <svg width="17" height="17" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="white"/><path d="M17.75 3.5h2.8l-6.1 7 7.2 9.5H16.1l-4.4-5.7-5 5.7H3.9l6.5-7.5L3.2 3.5h6.1l4 5.2 4.45-5.2zm-1 14.6h1.55L7.3 5.1H5.65l11.1 13z" fill="black"/></svg>
+        X
+      </span>
+
+      <!-- Facebook -->
+      <span class="l-pill">
+        <svg width="17" height="17" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#1877F2"/><path d="M15 8h-2c-.5 0-1 .5-1 1v2h3l-.5 3H12v7h-3v-7H7v-3h2V9c0-2.2 1.8-4 4-4h2v3z" fill="white"/></svg>
+        Facebook
+      </span>
+
+      <!-- Canvas -->
+      <span class="l-pill">
+        <svg width="17" height="17" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#E66000"/><path d="M18 9C16.5 7 14 6 11.5 6 7.4 6 4 9.1 4 13s3.4 7 7.5 7c2.5 0 5-1 6.5-3" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+        Canvas
+      </span>
+
+      <!-- Handshake -->
+      <span class="l-pill">
+        <svg width="17" height="17" viewBox="0 0 24 24"><rect width="24" height="24" rx="4" fill="#1D3461"/><path d="M7 7v10M17 7v10M7 12h10" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>
+        Handshake
+      </span>
+
+    </div>
+
+    <div class="l-cta">
+      <button class="enter-btn" id="enter-btn">
+        Enter Feed <span class="arr">&#8594;</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Logo strip -->
+  <div class="l-logos">
+
+    <!-- Ara -->
+    <div class="l-logo-block">
+      <span class="l-logo-eyebrow">Powered by</span>
+      <svg width="44" height="20" viewBox="0 0 88 28"><text x="0" y="22" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="26" font-weight="800" fill="white" letter-spacing="-1">ara</text><text x="65" y="22" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="26" font-weight="800" fill="#444">.</text></svg>
+    </div>
+
+    <!-- Cornell -->
+    <div class="l-logo-block">
+      <span class="l-logo-eyebrow">Built at</span>
+      <svg width="100" height="36" viewBox="0 0 200 72">
+        <!-- Shield -->
+        <defs>
+          <clipPath id="cs"><path d="M8 4 L52 4 L52 46 Q52 64 30 70 Q8 64 8 46 Z"/></clipPath>
+        </defs>
+        <g clip-path="url(#cs)">
+          <rect x="8" y="4" width="22" height="66" fill="#B31B1B"/>
+          <rect x="8" y="12" width="22" height="7" fill="white"/>
+          <rect x="8" y="27" width="22" height="7" fill="white"/>
+          <rect x="8" y="42" width="22" height="7" fill="white"/>
+          <rect x="8" y="57" width="22" height="7" fill="white"/>
+          <rect x="30" y="4" width="22" height="66" fill="#003C6E"/>
+          <circle cx="41" cy="34" r="10" fill="#E4AF02"/>
+          <circle cx="41" cy="34" r="6"  fill="#F5C918"/>
+        </g>
+        <path d="M8 4 L52 4 L52 46 Q52 64 30 70 Q8 64 8 46 Z" fill="none" stroke="white" stroke-width="1.5"/>
+        <line x1="30" y1="4" x2="30" y2="68" stroke="white" stroke-width="1"/>
+        <!-- Wordmark -->
+        <text x="60" y="28" font-family="Georgia,serif" font-size="17" font-weight="700" fill="white" letter-spacing=".5">CORNELL</text>
+        <text x="60" y="46" font-family="Georgia,serif" font-size="10" fill="#888" letter-spacing="1">UNIVERSITY</text>
+      </svg>
+    </div>
+
+    <!-- Handshake -->
+    <div class="l-logo-block">
+      <span class="l-logo-eyebrow">Integrated with</span>
+      <svg width="100" height="36" viewBox="0 0 200 72">
+        <rect x="0" y="10" width="52" height="52" rx="10" fill="#1D3461"/>
+        <path d="M16 20v32M36 20v32M16 36h20" stroke="white" stroke-width="4" stroke-linecap="round"/>
+        <text x="62" y="38" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="20" font-weight="700" fill="white">Handshake</text>
+      </svg>
+    </div>
+
+    <!-- Canvas -->
+    <div class="l-logo-block">
+      <span class="l-logo-eyebrow">Integrated with</span>
+      <svg width="90" height="36" viewBox="0 0 180 72">
+        <rect x="0" y="10" width="52" height="52" rx="10" fill="#E66000"/>
+        <path d="M38 22C34 18 28 16 22 16 12 16 4 24 4 36s8 20 18 20c6 0 12-2.5 16-6.5" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/>
+        <text x="62" y="38" font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="20" font-weight="700" fill="white">Canvas</text>
+      </svg>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══ APP ════════════════════════════════════════════════════════════════ -->
+<div id="app">
+  <header>
+    <a class="h-logo" href="/">GU<em>.ai</em></a>
+    <div class="h-right">
+      <span class="h-meta" id="last-updated"></span>
+      <div class="q-badge" id="q-badge">Actions <span class="q-count" id="q-count">0</span></div>
+      <button class="btn-ghost" id="refresh-btn">
+        <svg width="11" height="11" viewBox="0 0 16 16"><path d="M13.65 2.35A8 8 0 100 8h2a6 6 0 110-1.06L5 9h6V3l-1.35 1.35z"/></svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <div class="app-body">
+
+    <!-- Feed -->
+    <div class="feed-col">
+      <div class="feed-controls">
+        <div class="feed-label">Your Feed</div>
+        <div class="filters">
+          <button class="f-btn active" data-filter="all">All</button>
+          <button class="f-btn" data-filter="professional">Professional</button>
+          <button class="f-btn" data-filter="social">Social</button>
+          <button class="f-btn" data-filter="events">Upcoming Events</button>
+          <button class="f-btn" data-filter="academic">Academic</button>
+        </div>
+      </div>
+      <div id="feed-container"></div>
+      <div id="sentinel"></div>
+    </div>
+
+    <!-- GU On the Go -->
+    <aside class="go-panel" id="go-panel">
+
+      <div class="go-hdr">
+        <div class="gu-mark">
+          <svg width="24" height="18" viewBox="0 0 48 36" fill="none">
+            <!-- G letterform -->
+            <path d="M2 10C2 5 6 2 12 2C18 2 22 5 22 10H18C18 7 15 6 12 6C9 6 6 8 6 10V22C6 24 9 26 12 26C15 26 18 24 18 22V20H13V16H22V22C22 27 18 30 12 30C6 30 2 27 2 22V10Z" fill="white"/>
+            <!-- U letterform -->
+            <path d="M26 2H30V22C30 24 32 26 35 26C38 26 40 24 40 22V2H44V22C44 27 40 30 35 30C30 30 26 27 26 22V2Z" fill="white"/>
+          </svg>
+        </div>
+        <div class="go-title-block">
+          <div class="go-title">on the go</div>
+          <div class="go-subtitle" id="go-date-label">Today</div>
+        </div>
+      </div>
+
+      <!-- Top 3 Actions -->
+      <div class="go-section">
+        <div class="go-section-hdr">
+          <span class="go-section-label">Top Actions</span>
+          <span class="go-section-label" id="go-actions-count">—</span>
+        </div>
+        <div id="go-actions-list"></div>
+      </div>
+
+      <!-- Today's Schedule -->
+      <div class="go-section">
+        <div class="go-section-hdr">
+          <span class="go-section-label">Today's Schedule</span>
+        </div>
+        <div class="cal-today" id="cal-today"></div>
+      </div>
+
+      <!-- Upcoming -->
+      <div class="go-section" style="border-bottom:none">
+        <div class="go-section-hdr">
+          <span class="go-section-label">Coming Up</span>
+        </div>
+        <div class="upcoming-list" id="upcoming-list"></div>
+      </div>
+
+    </aside>
+  </div>
+</div>
+
+<script>
+// ═══ SVG PLATFORM LOGOS ═══════════════════════════════════════════════════
+const LOGOS = {
+  LinkedIn: `<svg class="src-logo" width="20" height="20" viewBox="0 0 24 24" title="LinkedIn"><rect width="24" height="24" rx="4" fill="#0A66C2"/><path d="M7 9h2v8H7zm1-3a1.25 1.25 0 110 2.5A1.25 1.25 0 018 6zm4 3h2v1.1c.3-.6 1.1-1.1 2.1-1.1C19 9 19 10.3 19 12.3V17h-2v-4.5c0-1.1-.4-1.7-1.3-1.7-1 0-1.7.7-1.7 1.8V17h-2V9z" fill="white"/></svg>`,
+  Outlook:  `<svg class="src-logo" width="20" height="20" viewBox="0 0 24 24" title="Outlook"><rect width="24" height="24" rx="4" fill="#0078D4"/><path d="M4 7.5l8 5 8-5M4 7.5V17h16V7.5M4 7.5h16" stroke="white" stroke-width="1.5" stroke-linejoin="round" fill="none"/></svg>`,
+  Instagram:`<svg class="src-logo" width="20" height="20" viewBox="0 0 24 24" title="Instagram"><defs><linearGradient id="igf" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f09433"/><stop offset="50%" stop-color="#dc2743"/><stop offset="100%" stop-color="#bc1888"/></linearGradient></defs><rect width="24" height="24" rx="6" fill="url(#igf)"/><rect x="6" y="6" width="12" height="12" rx="3.5" stroke="white" stroke-width="1.5" fill="none"/><circle cx="12" cy="12" r="3" stroke="white" stroke-width="1.5" fill="none"/><circle cx="16.5" cy="7.5" r="1" fill="white"/></svg>`,
+  X:        `<svg class="src-logo" width="20" height="20" viewBox="0 0 24 24" title="X"><rect width="24" height="24" rx="4" fill="#000"/><path d="M17.75 3.5h2.8l-6.1 7 7.2 9.5H16.1l-4.4-5.7-5 5.7H3.9l6.5-7.5L3.2 3.5h6.1l4 5.2 4.45-5.2zm-1 14.6h1.55L7.3 5.1H5.65l11.1 13z" fill="white"/></svg>`,
+  Facebook: `<svg class="src-logo" width="20" height="20" viewBox="0 0 24 24" title="Facebook"><rect width="24" height="24" rx="4" fill="#1877F2"/><path d="M15 8h-2c-.5 0-1 .5-1 1v2h3l-.5 3H12v7h-3v-7H7v-3h2V9c0-2.2 1.8-4 4-4h2v3z" fill="white"/></svg>`,
+  Canvas:   `<svg class="src-logo" width="20" height="20" viewBox="0 0 24 24" title="Canvas"><rect width="24" height="24" rx="4" fill="#E66000"/><path d="M18 9C16.5 7 14 6 11.5 6 7.4 6 4 9.1 4 13s3.4 7 7.5 7c2.5 0 5-1 6.5-3" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>`,
+  Handshake:`<svg class="src-logo" width="20" height="20" viewBox="0 0 24 24" title="Handshake"><rect width="24" height="24" rx="4" fill="#1D3461"/><path d="M7 7v10M17 7v10M7 12h10" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+};
+
+function srcLogo(source) {
+  return LOGOS[source] || `<span class="src-badge">${esc(source)}</span>`;
+}
+
+// ═══ ACTION TYPE ICONS ════════════════════════════════════════════════════
+const AICONS = {
+  reply:   `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M0 1h14v10H8l-4 3V11H0V1zm1 1v8h4v2.2L7.6 10H13V2H1z"/></svg>`,
+  share:   `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M11 1l4 4-4 4V6H4V4h7V1zM1 6h2v8h9v-2h1v3H2V6z"/></svg>`,
+  connect: `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M6 7a3 3 0 100-6 3 3 0 000 6zm0 1C3.33 8 0 9.34 0 11v2h12v-2c0-1.66-3.33-3-6-3zm7-4v2h-2v1h2v2h1V6h2V5h-2V3h-1z"/></svg>`,
+  post:    `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M12.5 0l3.5 3.5-10 10L2 14l.5-4 10-10zM11 3l2 2-8 8-1.5.5.5-1.5 8-8z"/></svg>`,
+  repost:  `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M11 5H3l2-2-1-1-4 4 4 4 1-1-2-2h8v3h1V5h-1zm-9 6h8l-2 2 1 1 4-4-4-4-1 1 2 2H2v-3H1v4h1z"/></svg>`,
+  follow:  `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M6 7a3 3 0 100-6 3 3 0 000 6zm0 1C3.33 8 0 9.34 0 11v2h10v-2c0-1.66-2.67-3-6-3zm9-3V3h-1v2h-2v1h2v2h1V6h2V5h-2z"/></svg>`,
+  story:   `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 100 16A8 8 0 008 0zm0 14a6 6 0 110-12 6 6 0 010 12zm0-9a3 3 0 100 6 3 3 0 000-6z"/></svg>`,
+  message: `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M0 1h16v11H9l-4 3v-3H0V1zm1 1v9h5v2.2L8.56 11H15V2H1z"/></svg>`,
+  like:    `<svg width="10" height="10" viewBox="0 0 16 16" fill="currentColor"><path d="M8 14s-6-4.35-6-8a4 4 0 018-2.83A4 4 0 0114 6c0 3.65-6 8-6 8z"/></svg>`,
+};
+const ALABEL = { reply:"Reply", share:"Share", connect:"Connect", post:"Post", repost:"Repost", follow:"Follow", story:"Reel", message:"Message", like:"Like" };
+
+// ═══ HELPERS ══════════════════════════════════════════════════════════════
+function rel(iso) {
+  const m = Math.floor((Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return `${m}m ago`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `${h}h ago` : `${Math.floor(h/24)}d ago`;
+}
+function esc(s) {
+  return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+// ═══ STATE ════════════════════════════════════════════════════════════════
+let page = 0, LIMIT = 5, loading = false, exhausted = false;
+let activeFilter = "all", allItems = [];
+
+// ═══ CATEGORY LABELS ══════════════════════════════════════════════════════
+const CAT = { professional:"Professional", social:"Social", events:"Events", academic:"Academic" };
+
+// ═══ RENDER ACTION ROW ════════════════════════════════════════════════════
+function renderAction(a, idx) {
+  const icon = AICONS[a.type] || "";
+  const lbl  = ALABEL[a.type] || a.type;
+  const draft = a.draft ? `<div class="a-draft">${esc(a.draft)}</div>` : "";
+  const safe  = JSON.stringify(a).replace(/'/g,"&#39;");
+  return `
+    <div class="action-row" id="arow-${esc(a.id)}">
+      <div>
+        <div class="a-type">${icon} ${lbl}<span class="a-platform">${esc(a.platform)}</span></div>
+        <div class="a-label">${esc(a.label)}</div>
+        <div class="a-reason">${esc(a.reason)}</div>
+        ${draft}
+      </div>
+      <div class="a-btns" id="abtns-${esc(a.id)}">
+        <button class="btn-approve" data-action='${safe}'>Approve</button>
+        <button class="btn-dismiss" data-aid="${esc(a.id)}">Dismiss</button>
+      </div>
+    </div>`;
+}
+
+// ═══ RENDER CARD ══════════════════════════════════════════════════════════
+function renderCard(item, seq) {
+  const logos    = item.sources.map(srcLogo).join("");
+  const catLabel = CAT[item.category] || item.category;
+  const count    = item.source_count === 1 ? "1 source" : `<strong>${item.source_count}</strong> sources`;
+  const actions  = item.actions || [];
+
+  const rawHtml = (item.raw_posts||[]).map(p => `
+    <div class="src-post">
+      <div class="src-post-hdr">
+        <span class="src-badge">${esc(p.source)}</span>
+        <span class="src-author">${esc(p.author)}</span>
+      </div>
+      <p class="src-text">${esc(p.text)}</p>
+    </div>`).join("");
+
+  const actionsHtml = actions.length ? `
+    <div class="actions-panel">
+      <div class="ap-header">
+        <span class="ap-label"><span class="ap-dot"></span>GU.ai suggests</span>
+        <span class="ap-pending" id="apend-${esc(item.id)}">${actions.length} pending</span>
+      </div>
+      ${actions.map(renderAction).join("")}
+    </div>` : "";
+
+  const uid = `drw-${item.id}`;
+  return `
+    <article class="card" data-category="${esc(item.category)}" style="animation-delay:${seq*50}ms">
+      <div class="card-body">
+        <div class="card-top">
+          <div class="src-logos">${logos}</div>
+          <span class="card-time">${rel(item.timestamp)}</span>
+        </div>
+        <h2 class="card-topic">${esc(item.topic)}</h2>
+        <p class="card-summary">${esc(item.summary)}</p>
+        <div class="card-footer">
+          <span class="card-count">${count} · <span class="cat-tag">${catLabel}</span></span>
+          <button class="src-toggle" data-drawer="${uid}" aria-expanded="false">
+            Sources <i class="chevron">&#8964;</i>
+          </button>
+        </div>
+      </div>
+      <div class="src-drawer" id="${uid}">
+        <div class="src-drawer-inner">${rawHtml}</div>
+      </div>
+      ${actionsHtml}
+    </article>`;
+}
+
+function skels(n) {
+  return Array.from({length:n}, () => `
+    <div class="skeleton">
+      <div style="display:flex;gap:6px;margin-bottom:14px">
+        <div class="skel h18 w30"></div><div class="skel h18 w30"></div>
+      </div>
+      <div class="skel h18 w70"></div>
+      <div class="skel h12 w90"></div>
+      <div class="skel h12 w70"></div>
+    </div>`).join("");
+}
+
+// ═══ QUEUE BADGE ══════════════════════════════════════════════════════════
+function updateQueue() {
+  const n = document.querySelectorAll(".action-row:not(.dismissed):not(.done)").length;
+  document.getElementById("q-count").textContent = n;
+  document.getElementById("q-badge").classList.toggle("on", n > 0);
+  refreshGoActions();
+}
+function updatePending(cardId) {
+  const el = document.getElementById(`apend-${cardId}`);
+  if (!el) return;
+  const n = el.closest(".actions-panel").querySelectorAll(".action-row:not(.dismissed):not(.done)").length;
+  el.textContent = n === 0 ? "all done" : `${n} pending`;
+}
+
+// ═══ APPROVE / DISMISS ════════════════════════════════════════════════════
+async function approveAction(action, btnsEl, rowEl) {
+  const ab = btnsEl.querySelector(".btn-approve"), db = btnsEl.querySelector(".btn-dismiss");
+  ab.disabled = db.disabled = true;
+  ab.innerHTML = `<span class="spinner-sm dk"></span> Executing`;
+  try {
+    await fetch("/api/action", { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({action_id:action.id, type:action.type, draft:action.draft}) });
+  } catch(_){}
+  btnsEl.innerHTML = `<span class="a-done">&#10003; Done</span>`;
+  rowEl.classList.add("done");
+  const cid = rowEl.closest(".card")?.querySelector("[id^='apend-']")?.id?.replace("apend-","");
+  if (cid) updatePending(cid);
+  updateQueue();
+}
+
+function dismissAction(rowEl) {
+  rowEl.classList.add("dismissed");
+  const cid = rowEl.closest(".card")?.querySelector("[id^='apend-']")?.id?.replace("apend-","");
+  if (cid) updatePending(cid);
+  updateQueue();
+}
+
+// ═══ FILTER ═══════════════════════════════════════════════════════════════
+function applyFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll(".f-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === f));
+  document.querySelectorAll(".card").forEach(c => {
+    const show = f === "all" || c.dataset.category === f;
+    c.classList.toggle("hidden", !show);
+  });
+}
+
+// ═══ FETCH PAGE ═══════════════════════════════════════════════════════════
+async function fetchPage() {
+  if (loading || exhausted) return;
+  loading = true;
+  const sentinel   = document.getElementById("sentinel");
+  const container  = document.getElementById("feed-container");
+  sentinel.innerHTML = `<div class="spinner"></div>`;
+  if (page === 0) container.innerHTML = skels(3);
+
+  try {
+    const res  = await fetch(`/api/feed?page=${page}&limit=${LIMIT}`);
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    if (page === 0) container.innerHTML = "";
+    data.items.forEach((item, i) => {
+      allItems.push(item);
+      container.insertAdjacentHTML("beforeend", renderCard(item, page*LIMIT + i));
+    });
+    applyFilter(activeFilter);
+    page++;
+    updateQueue();
+    if (!data.has_more) {
+      exhausted = true;
+      sentinel.innerHTML = `<span class="end-msg">You're all caught up</span>`;
+    } else {
+      sentinel.innerHTML = "";
+    }
+    if (page === 1 && data.generated_at) {
+      document.getElementById("last-updated").textContent = `Updated ${rel(data.generated_at)}`;
+    }
+  } catch(e) {
+    sentinel.innerHTML = "";
+    document.getElementById("feed-container").insertAdjacentHTML("beforeend",
+      `<p class="err-msg">Cannot connect — make sure server.py is running.</p>`);
+  }
+  loading = false;
+}
+
+// ═══ GU ON THE GO ═════════════════════════════════════════════════════════
+const CAT_PRIORITY = { events:4, academic:3, professional:2, social:1 };
+
+function refreshGoActions() {
+  const list = document.getElementById("go-actions-list");
+  if (!list) return;
+
+  // Gather pending actions from DOM
+  const pending = [];
+  allItems.forEach(item => {
+    (item.actions||[]).forEach(a => {
+      const row = document.getElementById(`arow-${a.id}`);
+      if (row && !row.classList.contains("dismissed") && !row.classList.contains("done")) {
+        pending.push({ action: a, item, priority: CAT_PRIORITY[item.category] || 1 });
+      }
+    });
+  });
+
+  pending.sort((a,b) => b.priority - a.priority);
+  const top3 = pending.slice(0, 3);
+
+  const count = document.getElementById("go-actions-count");
+  if (count) count.textContent = `${pending.length} total`;
+
+  list.innerHTML = top3.length === 0
+    ? `<div style="padding:14px 20px;font-size:12px;color:var(--g400)">No pending actions.</div>`
+    : top3.map((p, i) => {
+        const a = p.action;
+        const safe = JSON.stringify(a).replace(/'/g,"&#39;");
+        return `
+          <div class="go-action" id="goa-${esc(a.id)}">
+            <div class="go-action-num">0${i+1}</div>
+            <div class="go-action-label">${esc(a.label)}</div>
+            <div class="go-action-sub">${esc(a.platform)} · ${esc(p.item.topic)}</div>
+            <div class="go-action-btns" id="goabtns-${esc(a.id)}">
+              <button class="go-btn-approve" data-action='${safe}' data-aid="${esc(a.id)}">Approve</button>
+              <button class="go-btn-dismiss" data-aid="${esc(a.id)}">Dismiss</button>
+            </div>
+          </div>`;
+      }).join("");
+}
+
+// ═══ CALENDAR ═════════════════════════════════════════════════════════════
+const SCHEDULE = [
+  { time:"9:00",  end:"9:50",  label:"CS 4820 — Algorithm Design",     type:"class",   loc:"Gates Hall 310" },
+  { time:"11:00", end:"11:50", label:"INFO 3300 — Data-Driven Web",     type:"class",   loc:"Rhodes Hall 655" },
+  { time:"14:00", end:"14:50", label:"CS 4701 — AI Practicum",          type:"class",   loc:"Gates Hall 122" },
+  { time:"16:00", end:"17:00", label:"Project Meeting — GU.ai",         type:"meeting", loc:"Duffield Atrium" },
+  { time:"19:00", end:"21:00", label:"CS 4820 Study Group",             type:"study",   loc:"Uris Library" },
+];
+const UPCOMING = [
+  { date:"Apr 22", label:"PS 5 Due — CS 4820",              tag:"deadline" },
+  { date:"Apr 23", label:"Jane Street Info Session",         tag:"event" },
+  { date:"Apr 25", label:"Founders & Funders Mixer",         tag:"event" },
+  { date:"Apr 28", label:"CS 4820 Midterm",                  tag:"exam" },
+  { date:"Apr 30", label:"Jane Street Application Deadline", tag:"deadline" },
+  { date:"May 1",  label:"CS 4701 Lab 7 Due",                tag:"deadline" },
+  { date:"May 3",  label:"BigRed//Hacks @ Cornell",          tag:"event" },
+  { date:"May 5",  label:"CAIS Research App Deadline",       tag:"deadline" },
+];
+
+function buildCalendar() {
+  const now  = new Date();
+  const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  const mons = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+  document.getElementById("go-date-label").textContent =
+    `${days[now.getDay()]}, ${mons[now.getMonth()]} ${now.getDate()}`;
+
+  const calEl = document.getElementById("cal-today");
+  calEl.innerHTML = SCHEDULE.map(s => `
+    <div class="cal-slot">
+      <span class="cal-time">${s.time}</span>
+      <div class="cal-event ${s.type}">
+        <div class="cal-event-name">${esc(s.label)}</div>
+        <div class="cal-event-loc">${esc(s.loc)}</div>
+      </div>
+    </div>`).join("");
+
+  const upEl = document.getElementById("upcoming-list");
+  upEl.innerHTML = UPCOMING.map(u => `
+    <div class="upcoming-item">
+      <span class="up-date">${esc(u.date)}</span>
+      <span class="up-label">${esc(u.label)}</span>
+      <span class="up-tag ${u.tag}">${u.tag}</span>
+    </div>`).join("");
+}
+
+// ═══ EVENT DELEGATION ═════════════════════════════════════════════════════
+document.getElementById("feed-container").addEventListener("click", e => {
+  // Sources toggle
+  const tog = e.target.closest(".src-toggle");
+  if (tog) {
+    const drw = document.getElementById(tog.dataset.drawer);
+    if (!drw) return;
+    const open = drw.classList.toggle("open");
+    tog.classList.toggle("open", open);
+    tog.setAttribute("aria-expanded", open);
+    tog.firstChild.textContent = open ? "Hide " : "Sources ";
+    return;
+  }
+  // Approve
+  const ab = e.target.closest(".btn-approve");
+  if (ab && !ab.disabled) {
+    let a; try { a = JSON.parse(ab.dataset.action); } catch(_){ return; }
+    approveAction(a, ab.closest(".a-btns"), ab.closest(".action-row"));
+    return;
+  }
+  // Dismiss
+  const db = e.target.closest(".btn-dismiss");
+  if (db) dismissAction(db.closest(".action-row"));
+});
+
+// GU panel delegation
+document.getElementById("go-panel").addEventListener("click", e => {
+  const ab = e.target.closest(".go-btn-approve");
+  if (ab && !ab.disabled) {
+    let a; try { a = JSON.parse(ab.dataset.action); } catch(_){ return; }
+    const goaEl  = document.getElementById(`goa-${a.id}`);
+    const btnsEl = document.getElementById(`goabtns-${a.id}`);
+    if (!goaEl || !btnsEl) return;
+    // Mirror to main feed
+    const mainRow  = document.getElementById(`arow-${a.id}`);
+    const mainBtns = document.getElementById(`abtns-${a.id}`);
+    if (mainRow && mainBtns) approveAction(a, mainBtns, mainRow);
+    btnsEl.innerHTML = `<span class="a-done" style="font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--g400)">&#10003; Done</span>`;
+    goaEl.classList.add("done");
+    updateQueue();
+    return;
+  }
+  const db = e.target.closest(".go-btn-dismiss");
+  if (db) {
+    const aid = db.dataset.aid;
+    const goaEl = document.getElementById(`goa-${aid}`);
+    const mainRow = document.getElementById(`arow-${aid}`);
+    if (mainRow) dismissAction(mainRow);
+    if (goaEl) goaEl.classList.add("dismissed");
+    updateQueue();
+  }
+});
+
+// Filter bar
+document.querySelector(".filters").addEventListener("click", e => {
+  const b = e.target.closest(".f-btn");
+  if (b) applyFilter(b.dataset.filter);
+});
+
+// Refresh
+document.getElementById("refresh-btn").addEventListener("click", async () => {
+  const btn = document.getElementById("refresh-btn");
+  btn.disabled = true;
+  try { await fetch("/api/refresh", {method:"POST"}); } catch(_){}
+  page = 0; exhausted = false; allItems = [];
+  document.getElementById("feed-container").innerHTML = "";
+  await fetchPage();
+  btn.disabled = false;
+});
+
+// Infinite scroll
+new IntersectionObserver(e => { if (e[0].isIntersecting) fetchPage(); }, { rootMargin:"200px" })
+  .observe(document.getElementById("sentinel"));
+
+// ═══ LANDING → APP ════════════════════════════════════════════════════════
+document.getElementById("enter-btn").addEventListener("click", () => {
+  const landing = document.getElementById("landing");
+  const appEl   = document.getElementById("app");
+  landing.classList.add("exit");
+  setTimeout(() => {
+    landing.style.display = "none";
+    appEl.style.display   = "flex";
+    appEl.classList.add("visible");
+    buildCalendar();
+    fetchPage();
+  }, 520);
+});
+</script>
+</body>
+</html>
